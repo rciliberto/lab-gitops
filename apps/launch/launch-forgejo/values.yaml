@@ -36,6 +36,14 @@ forgejo:
       cpu: 2
       memory: 2Gi
 
+  # Forgejo signs the commits it creates itself (merge commits, web edits) with
+  # this SSH key. The chart installs it at /data/git/.ssh-signing/key and
+  # derives key.pub next to it. Public half: /api/v1/signing-key.ssh
+  signing:
+    enabled: true
+    ssh:
+      existingSecret: forgejo-signing-key
+
   gitea:
     admin:
       existingSecret: forgejo-admin-credentials
@@ -87,6 +95,16 @@ forgejo:
       security:
         INSTALL_LOCK: true
         DISABLE_GIT_HOOKS: true
+
+      repository.signing:
+        FORMAT: ssh
+        SIGNING_KEY: /data/git/.ssh-signing/key.pub
+        SIGNING_NAME: Launch Forgejo
+        SIGNING_EMAIL: forgejo@launchboats.dev
+        # Sign a merge only when every commit in the pull request carries a
+        # verified signature. The default (pubkey, twofa, basesigned,
+        # commitssigned) also needs the merging user to have a key and 2FA.
+        MERGES: commitssigned
 
       migrations:
         ALLOW_LOCALNETWORKS: true
