@@ -36,7 +36,9 @@ data:
       labels:
 {{ toYaml .Values.builder.labels | indent 8 }}
     cache:
-      enabled: true
+      # Image builds use the Docker layer cache in dind, not cache actions, so
+      # keep the artifact cache server (and its bbolt database on NFS) off.
+      enabled: false
     container:
       network: ""
       privileged: false

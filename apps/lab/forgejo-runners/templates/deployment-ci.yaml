@@ -52,6 +52,8 @@ spec:
               readOnly: true
             - name: state
               mountPath: /data
+            - name: cache
+              mountPath: /data/.cache
             - name: credentials
               mountPath: /credentials
               readOnly: true
@@ -78,6 +80,9 @@ spec:
         - name: state
           persistentVolumeClaim:
             claimName: forgejo-runner-ci-state
+        - name: cache
+          persistentVolumeClaim:
+            claimName: forgejo-runner-ci-cache
         - name: credentials
           secret:
             secretName: {{ .Values.ci.credentialsSecretName }}
