@@ -48,6 +48,12 @@ ci:
   state:
     storageClassName: nfs-csi
     size: 1Gi
+  # The runner's action and artifact caches (/data/.cache). The artifact cache
+  # keeps a bbolt database, which crashes the runner on an NFS I/O error, so
+  # this needs block storage.
+  cache:
+    storageClassName: longhorn
+    size: 20Gi
 
 builder:
   name: launch-forgejo-runner-image-builder
