@@ -12,7 +12,7 @@ spec:
       template:
         spec:
           containers:
-            - image: renovate/renovate:45.49.13
+            - image: renovate/renovate:45.51.1
               name: renovate-bot
               env:
                 - name: RENOVATE_PLATFORM
