@@ -96,6 +96,12 @@ forgejo:
         INSTALL_LOCK: true
         DISABLE_GIT_HOOKS: true
 
+      repository:
+        # Trust a signature only when the signer is a collaborator on the
+        # repository and the key matches the commit's committer. Applies to
+        # every repository left on the "Default trust model" setting.
+        DEFAULT_TRUST_MODEL: collaboratorcommitter
+
       repository.signing:
         FORMAT: ssh
         SIGNING_KEY: /data/git/.ssh-signing/key.pub
