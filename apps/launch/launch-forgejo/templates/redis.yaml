@@ -10,12 +10,15 @@ spec:
   kubernetesConfig:
     image: quay.io/opstree/redis:v8.6.2
     imagePullPolicy: IfNotPresent
+    # A 100m limit throttled Redis in about one period out of six at 9m average
+    # usage. The liveness and readiness probes exec a shell and redis-cli every
+    # 10 s inside this container, so they spend the same quota.
     resources:
       requests:
         cpu: 100m
         memory: 128Mi
       limits:
-        cpu: 100m
+        cpu: "1"
         memory: 128Mi
     redisSecret:
       name: forgejo-redis-secret

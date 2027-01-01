@@ -7,6 +7,14 @@ spec:
   instances: 1
   # With one instance the PDB can never be satisfied, so it only blocks node drains.
   enablePDB: false
+  # Without requests the pod is BestEffort: first to be evicted and last in line
+  # for CPU when the node is busy. No CPU limit, so queries are never throttled.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
   storage:
     storageClass: longhorn
     size: 5Gi
