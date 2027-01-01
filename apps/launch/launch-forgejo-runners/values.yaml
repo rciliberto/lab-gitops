@@ -27,7 +27,7 @@ ci:
   capacity: 6
   credentialsSecretName: launch-forgejo-runner-ci-credentials
   labels:
-    - ci:docker://node:current-trixie
+    - ci:docker://docker.gitea.com/runner-images:ubuntu-24.04-v26.12.28
   runnerDockerHost: tcp://127.0.0.1:2375
   containerOptions: ""
   resources:
