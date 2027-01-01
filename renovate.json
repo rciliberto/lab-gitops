@@ -43,6 +43,11 @@
       "description": "Gateway API CRDs must match what Cilium supports, so review bumps by hand.",
       "matchPackageNames": ["kubernetes-sigs/gateway-api"],
       "automerge": false
+    },
+    {
+      "description": "The registry publishes no release timestamps for runner-images, so a minimum release age would hold every update back forever.",
+      "matchPackageNames": ["docker.gitea.com/runner-images"],
+      "minimumReleaseAge": null
     }
   ],
   "customManagers": [
@@ -53,6 +58,14 @@
       "matchStrings": ["https://github\\.com/kubernetes-sigs/gateway-api/releases/download/(?<currentValue>v[^/]+)/"],
       "depNameTemplate": "kubernetes-sigs/gateway-api",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "Forgejo runner labels embed the job image as name:docker://image:tag, which no built-in manager sees. Tags look like ubuntu-24.04-v26.12.28: the Ubuntu release is the major.minor, so a new release is a major update, and the dated rebuild is the patch.",
+      "customType": "regex",
+      "managerFilePatterns": ["/forgejo-runners/values\\.yaml$/"],
+      "matchStrings": ["docker://(?<depName>docker\\.gitea\\.com/runner-images):(?<currentValue>[\\w.-]+)"],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^ubuntu-(?<major>\\d+)\\.(?<minor>\\d+)-v(?<patch>\\d+)\\.(?<build>\\d+)\\.(?<revision>\\d+)$"
     }
   ]
 }
