@@ -1,4 +1,4 @@
-{{- if and .Values.networkPolicy.enabled (or .Values.ci.enabled .Values.builder.enabled) }}
+{{- if and .Values.networkPolicy.enabled .Values.networkPolicy.egress.enabled (or .Values.ci.enabled .Values.builder.enabled) }}
 # Egress allow-list for the runner pods. Workflow jobs run in containers behind
 # these pods' network namespaces and leave from the pod IP, so this is also what
 # a job can reach. Anything not listed here is dropped: the rest of the cluster

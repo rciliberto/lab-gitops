@@ -1,4 +1,4 @@
-{{- if and .Values.builder.enabled .Values.prune.enabled .Values.networkPolicy.enabled }}
+{{- if and .Values.builder.enabled .Values.prune.enabled .Values.networkPolicy.enabled .Values.networkPolicy.egress.enabled }}
 # The prune job only talks to the image-builder's Docker daemon.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

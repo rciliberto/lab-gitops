@@ -106,6 +106,8 @@ prune:
 networkPolicy:
   enabled: true
   egress:
+    # Turns off only the egress policies, leaving the ingress ones in place.
+    enabled: true
     # The Forgejo instance these runners serve: the pods behind its hostname and
     # the ports they listen on (not the gateway's 443/22).
     forgejo:
