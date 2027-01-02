@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  project: projects
+  project: dsl-dashboard
   source:
     repoURL: https://code.ciliber.to/api/packages/death-slam-league/helm
     chart: dsl-dashboard

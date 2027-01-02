@@ -9,6 +9,10 @@
 | `lab` | `apps/lab/*` | Any (convention: no `tenant-*` or `launch-*`) | No |
 | `tenants` | `apps/tenants/*` | `tenant-*` only | No |
 | `launch` | `apps/launch/*` | `launch-*` only | No |
+| `projects` | `apps/projects/*` | Any | No |
+| `dsl-dashboard` | Helm chart `dsl-dashboard` from the Forgejo package registry | `dsl-dashboard` only | No |
+
+An app under `apps/projects/*` is a wrapper chart from this repo: it holds the namespace, database, routes and secrets, plus an `Application` that deploys the app's own chart from the Forgejo Helm registry. That chart is published by CI outside this repo, so its `Application` goes in a dedicated project (one file in `platform/projects/templates/`) that allows only that registry as a source, only the app's namespace as a destination, and only the kinds the chart renders.
 
 ## Namespace Conventions
 
