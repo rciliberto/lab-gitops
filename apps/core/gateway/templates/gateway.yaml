@@ -1,3 +1,7 @@
+# The public gateway. The router forwards the internet to 10.30.0.2, so every
+# listener here is public no matter which hostname it serves: a client can send
+# any Host/SNI to that address. LAN/VPN-only routes go on internal-gateway
+# (gateway-internal.yaml), never here.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -15,19 +19,6 @@ spec:
     - name: http
       port: 80
       protocol: HTTP
-      allowedRoutes:
-        namespaces:
-          from: All
-    - name: https-lab
-      hostname: "*.lab.ciliber.to"
-      port: 443
-      protocol: HTTPS
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - group: ''
-            kind: Secret
-            name: lab-wildcard-tls
       allowedRoutes:
         namespaces:
           from: All
