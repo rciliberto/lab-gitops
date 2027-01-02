@@ -105,3 +105,21 @@ prune:
 
 networkPolicy:
   enabled: true
+  egress:
+    # The Forgejo instance these runners serve: the pods behind its hostname and
+    # the ports they listen on (not the gateway's 443/22).
+    forgejo:
+      namespace: launch-forgejo
+      podLabels:
+        app.kubernetes.io/name: forgejo
+      ports:
+        - 3000 # HTTP: API, git, packages, container registry
+        - 2222 # SSH
+    # Carved out of the internet rule: private, CGNAT and link-local ranges,
+    # which cover the LAN and every cluster CIDR.
+    internetExcept:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 100.64.0.0/10
+      - 169.254.0.0/16
