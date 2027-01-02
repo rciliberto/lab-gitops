@@ -16,12 +16,17 @@ spec:
       # Keep the gateway on the address DNS and the router already point at.
       lbipam.cilium.io/ips: 10.30.0.2
   listeners:
+    # Each listener accepts routes only from namespaces that carry its
+    # gateway.ciliber.to/<access> label, set in the app's namespace.yaml.
+    # A route from any other namespace is refused (NotAllowedByListeners).
+    # See "Gateway Access" in docs/platform.md.
     - name: http
       port: 80
       protocol: HTTP
       allowedRoutes:
         namespaces:
-          from: All
+          # Only the https-redirect route, which lives next to the gateway.
+          from: Same
     - name: https-public
       hostname: "*.ciliber.to"
       port: 443
@@ -34,7 +39,10 @@ spec:
             name: public-wildcard-tls
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/public: "true"
     - name: https-launchboats-dev
       hostname: "*.launchboats.dev"
       port: 443
@@ -47,7 +55,10 @@ spec:
             name: launchboats-dev-wildcard-tls
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/launch: "true"
     - name: https-launch-boats
       hostname: "*.launch.boats"
       port: 443
@@ -60,7 +71,10 @@ spec:
             name: launch-boats-wildcard-tls
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/launch: "true"
     - name: https-dslstats
       hostname: "dslstats.com"
       port: 443
@@ -73,13 +87,19 @@ spec:
             name: dslstats-com-tls
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/dslstats: "true"
     - name: ssh
       port: 22
       protocol: TCP
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/ssh: "true"
         kinds:
           - group: gateway.networking.k8s.io
             kind: TCPRoute
@@ -88,7 +108,10 @@ spec:
       protocol: TCP
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/ssh-alt: "true"
         kinds:
           - group: gateway.networking.k8s.io
             kind: TCPRoute

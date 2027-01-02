@@ -43,6 +43,25 @@ The address is the only thing that keeps a route private. A client chooses the h
 - Attach a route that must stay on the LAN or VPN to `internal-gateway` (`sectionName: https-lab`), and a public one to the matching listener on `lab-gateway`. An app that needs both gets two HTTPRoutes (`httproute.yaml` and `httproute-public.yaml`).
 - external-dns takes each record's address from the gateway its route is attached to, so moving a route between gateways also moves its DNS record.
 
+## Gateway Access
+
+Each listener on the two gateways accepts routes only from namespaces that carry its label. An app sets the labels, with the value `"true"`, in its own `templates/namespace.yaml`.
+
+| Namespace label | Gateway | Listener | Serves |
+|-----------------|---------|----------|--------|
+| `gateway.ciliber.to/lab` | `internal-gateway` | `https-lab` | `*.lab.ciliber.to` |
+| `gateway.ciliber.to/public` | `lab-gateway` | `https-public` | `*.ciliber.to` |
+| `gateway.ciliber.to/launch` | `lab-gateway` | `https-launchboats-dev`, `https-launch-boats` | `*.launchboats.dev`, `*.launch.boats` |
+| `gateway.ciliber.to/dslstats` | `lab-gateway` | `https-dslstats` | `dslstats.com` |
+| `gateway.ciliber.to/ssh` | `lab-gateway` | `ssh` | TCP port 22 |
+| `gateway.ciliber.to/ssh-alt` | `lab-gateway` | `ssh-alt` | TCP port 2222 |
+
+The `http` listener (port 80) on each gateway has no label. It accepts routes only from the `gateway` namespace, which holds the redirect to HTTPS.
+
+A label grants the whole listener, not one hostname: any namespace labelled for `https-public` can attach a route for any name under `*.ciliber.to`, and a more specific path match wins over another app's `/`. Give a namespace only the labels its own routes need, and give a chart that does not come from this repo its own listener, as `dsl-dashboard` has.
+
+The labels are only as strong as control over `Namespace` objects. Whoever can commit to this repo can add one. An Application whose chart comes from elsewhere must therefore sit in an AppProject that cannot create or change a `Namespace`.
+
 ## Adding an App
 
 Create a directory under the appropriate category:
@@ -52,6 +71,24 @@ mkdir -p apps/lab/my-app/templates
 ```
 
 Add `Chart.yaml`, `values.yaml`, and `templates/namespace.yaml` at minimum. Commit and push — ArgoCD discovers and syncs automatically. No config files to update.
+
+An app with an `HTTPRoute` or `TCPRoute` also needs a label on its namespace for each gateway listener its routes name in `sectionName` (see [Gateway Access](#gateway-access)). An app reachable at `my-app.lab.ciliber.to` and `my-app.ciliber.to` has this `templates/namespace.yaml`:
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: my-app
+  labels:
+    gateway.ciliber.to/lab: "true"
+    gateway.ciliber.to/public: "true"
+```
+
+A missing label fails silently. ArgoCD applies the route without complaint, but the listener refuses it and the hostname is not served. The refusal shows only in the route's status, as `Accepted: False` with reason `NotAllowedByListeners`:
+
+```sh
+kubectl get httproute -n my-app -o jsonpath='{range .items[*]}{.metadata.name}{": "}{.status.parents[*].conditions[?(@.type=="Accepted")].reason}{"\n"}{end}'
+```
 
 Put each Kubernetes resource in its own file under `templates/`, named after its kind in lowercase (`namespace.yaml`, `pvc.yaml`, `deployment.yaml`, `service.yaml`, `httproute.yaml`, `sealed-secrets.yaml`). When an app has more than one resource of a kind, add a suffix that says which one, such as `httproute-public.yaml`, `deployment-ci.yaml` or `sealed-secrets-redis.yaml`. Wrap a resource that a value toggles in its own `{{- if }}` inside its file.
 
