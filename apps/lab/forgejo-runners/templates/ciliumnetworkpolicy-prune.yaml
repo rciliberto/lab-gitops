@@ -1,0 +1,31 @@
+{{- if and .Values.builder.enabled .Values.prune.enabled .Values.networkPolicy.enabled .Values.networkPolicy.egress.enabled }}
+# The prune job only talks to the image-builder's Docker daemon.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ .Values.builder.name }}-prune-egress
+  namespace: {{ .Values.namespace.name }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.builder.name }}-prune
+  egress:
+    # Cluster DNS, to resolve the dind Service.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: {{ .Values.builder.name }}
+      toPorts:
+        - ports:
+            - port: "2375"
+              protocol: TCP
+{{- end }}

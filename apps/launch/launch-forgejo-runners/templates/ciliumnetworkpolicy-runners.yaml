@@ -1,0 +1,53 @@
+{{- if and .Values.networkPolicy.enabled .Values.networkPolicy.egress.enabled (or .Values.ci.enabled .Values.builder.enabled) }}
+# Egress allow-list for the runner pods. Workflow jobs run in containers behind
+# these pods' network namespaces and leave from the pod IP, so this is also what
+# a job can reach. Anything not listed here is dropped: the rest of the cluster
+# (other apps, the Kubernetes API, the nodes) and the LAN.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ .Values.namespace.name }}-egress
+  namespace: {{ .Values.namespace.name }}
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - {{ .Values.ci.name }}
+          - {{ .Values.builder.name }}
+  egress:
+    # Cluster DNS.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # The internet: image pulls, package registries, external git hosts.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+{{ toYaml .Values.networkPolicy.egress.internetExcept | indent 12 }}
+    # This instance's Forgejo: runner polling, checkouts, packages and the
+    # container registry. Its hostname resolves to the gateway address in here,
+    # and Cilium hands gateway traffic to Envoy before the pod's egress policy
+    # runs, then checks that policy against the backend pod and port the request
+    # is routed to. A CIDR rule for the gateway address therefore never matches;
+    # the rule has to name the Forgejo pods. The same check keeps every other
+    # app behind the gateway, on any gateway address, out of reach.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: {{ .Values.networkPolicy.egress.forgejo.namespace }}
+{{ toYaml .Values.networkPolicy.egress.forgejo.podLabels | indent 12 }}
+      toPorts:
+        - ports:
+{{- range .Values.networkPolicy.egress.forgejo.ports }}
+            - port: {{ . | quote }}
+              protocol: TCP
+{{- end }}
+{{- end }}
