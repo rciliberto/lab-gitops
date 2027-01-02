@@ -9,6 +9,25 @@ vaultwarden:
     existingSecret: "vaultwarden-secret"
     existingSecretKey: "ADMIN_TOKEN"
 
+  # Run as a non-root user; fsGroup makes the Longhorn data volume writable.
+  podSecurityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+  # Vaultwarden writes only under /data (its temp folder is /data/tmp) and
+  # listens on 8080, so it needs no capabilities or writable root filesystem.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+
   smtp:
     host: "smtp-relay.smtp-relay.svc.cluster.local"
     port: 25
