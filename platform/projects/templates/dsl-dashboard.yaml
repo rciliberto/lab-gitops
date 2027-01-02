@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dsl-dashboard
+  namespace: argocd
+spec:
+  description: dsl-dashboard application chart, deployed continuously from the Forgejo Helm registry
+  # The chart is published by CI outside this repo and auto-synced at its latest
+  # version, so this project is the boundary for what a published chart can touch.
+  sourceRepos:
+    - https://code.ciliber.to/api/packages/death-slam-league/helm
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: dsl-dashboard
+  # No clusterResourceWhitelist: cluster-scoped resources are denied.
+  # Only the kinds the chart renders. Add a kind here when the chart starts shipping it.
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: batch
+      kind: CronJob
