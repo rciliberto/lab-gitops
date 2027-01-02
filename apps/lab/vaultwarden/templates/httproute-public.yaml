@@ -15,6 +15,24 @@ spec:
   hostnames:
     - vault.ciliber.to
   rules:
+    # The admin panel is served on the lab hostname only, so requests for it
+    # on this hostname are sent there and never reach the backend.
+    # The gateway does not merge repeated slashes before matching and
+    # Vaultwarden routes //admin like /admin, so the regular expression
+    # covers those forms of the path as well.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /admin
+        - path:
+            type: RegularExpression
+            value: /+admin(/.*)?
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: vault.lab.ciliber.to
+            statusCode: 302
     - backendRefs:
         - group: ''
           kind: Service
