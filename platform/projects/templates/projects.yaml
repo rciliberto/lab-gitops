@@ -6,10 +6,14 @@ metadata:
 spec:
   sourceRepos:
     - git@github.com:rciliberto/lab-gitops.git
-    - https://code.ciliber.to/api/packages/*/helm
+  # One entry per app under apps/projects (namespace = directory name), plus
+  # argocd for the Application that deploys the app's own chart. That
+  # Application belongs to a dedicated, narrower project.
   destinations:
     - server: https://kubernetes.default.svc
-      namespace: "*"
+      namespace: dsl-dashboard
+    - server: https://kubernetes.default.svc
+      namespace: argocd
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace

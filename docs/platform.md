@@ -9,10 +9,10 @@
 | `lab` | `apps/lab/*` | Any (convention: no `tenant-*` or `launch-*`) | No |
 | `tenants` | `apps/tenants/*` | `tenant-*` only | No |
 | `launch` | `apps/launch/*` | `launch-*` only | No |
-| `projects` | `apps/projects/*` | Any | No |
+| `projects` | `apps/projects/*` | Listed per app, plus `argocd` for the app's `Application` | No |
 | `dsl-dashboard` | Helm chart `dsl-dashboard` from the Forgejo package registry | `dsl-dashboard` only | No |
 
-An app under `apps/projects/*` is a wrapper chart from this repo: it holds the namespace, database, routes and secrets, plus an `Application` that deploys the app's own chart from the Forgejo Helm registry. That chart is published by CI outside this repo, so its `Application` goes in a dedicated project (one file in `platform/projects/templates/`) that allows only that registry as a source, only the app's namespace as a destination, and only the kinds the chart renders.
+An app under `apps/projects/*` is a wrapper chart from this repo: it holds the namespace, database, routes and secrets, plus an `Application` that deploys the app's own chart from the Forgejo Helm registry. That chart is published by CI outside this repo, so its `Application` goes in a dedicated project (one file in `platform/projects/templates/`) that allows only that registry as a source, only the app's namespace as a destination, and only the kinds the chart renders. The `projects` project sources nothing but this repo, and a new app under `apps/projects/*` needs its namespace added to that project's `destinations`.
 
 ## Namespace Conventions
 
@@ -41,6 +41,8 @@ mkdir -p apps/lab/my-app/templates
 ```
 
 Add `Chart.yaml`, `values.yaml`, and `templates/namespace.yaml` at minimum. Commit and push — ArgoCD discovers and syncs automatically. No config files to update.
+
+The exception is `apps/projects/*`, which needs the project changes described under [ArgoCD Projects](#argocd-projects). `lab`, `tenants`, `launch` and `projects` allow no cluster-scoped kind except `Namespace`; a chart that needs a `ClusterRole` or another cluster-scoped resource belongs in `apps/core`.
 
 Put each Kubernetes resource in its own file under `templates/`, named after its kind in lowercase (`namespace.yaml`, `pvc.yaml`, `deployment.yaml`, `service.yaml`, `httproute.yaml`, `sealed-secrets.yaml`). When an app has more than one resource of a kind, add a suffix that says which one, such as `httproute-public.yaml`, `deployment-ci.yaml` or `sealed-secrets-redis.yaml`. Wrap a resource that a value toggles in its own `{{- if }}` inside its file.
 
