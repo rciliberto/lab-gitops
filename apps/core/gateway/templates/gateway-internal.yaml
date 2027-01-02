@@ -14,12 +14,17 @@ spec:
     annotations:
       lbipam.cilium.io/ips: 10.30.0.3
   listeners:
+    # Each listener accepts routes only from namespaces that carry its
+    # gateway.ciliber.to/<access> label, set in the app's namespace.yaml.
+    # A route from any other namespace is refused (NotAllowedByListeners).
+    # See "Gateway Access" in docs/platform.md.
     - name: http
       port: 80
       protocol: HTTP
       allowedRoutes:
         namespaces:
-          from: All
+          # Only the https-redirect route, which lives next to the gateway.
+          from: Same
     - name: https-lab
       hostname: "*.lab.ciliber.to"
       port: 443
@@ -32,4 +37,7 @@ spec:
             name: lab-wildcard-tls
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              gateway.ciliber.to/lab: "true"
