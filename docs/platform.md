@@ -28,6 +28,21 @@ Cilium's BGP control plane peers with the UniFi Dream Machine Pro at `10.20.20.1
 
 Upload [unifi-metallb-bgp.conf](unifi-metallb-bgp.conf) in UniFi Network under Dynamic Routing > BGP. It was written for MetalLB, but the ASNs, neighbors and prefixes are the same. The config accepts only LoadBalancer service routes and advertises no routes back to the cluster.
 
+## Gateways
+
+`apps/core/gateway` defines two Gateways, each with its own LoadBalancer address:
+
+| Gateway | Address | Serves | Reachable from |
+|---------|---------|--------|----------------|
+| `lab-gateway` | `10.30.0.2` | `*.ciliber.to`, `*.launchboats.dev`, `*.launch.boats`, `dslstats.com`, SSH on 22 and 2222 | Internet (the router forwards WAN 443, 22 and 2222 here), LAN, VPN |
+| `internal-gateway` | `10.30.0.3` | `*.lab.ciliber.to` | LAN and VPN only |
+
+The address is the only thing that keeps a route private. A client chooses the hostname it sends, and the gateway can't filter on source address (its Service uses `externalTrafficPolicy: Cluster`, so it doesn't see the client's), so every route on `lab-gateway` is reachable from the internet whatever its hostname is and whether or not public DNS has a record for it.
+
+- Never port-forward `10.30.0.3` on the router.
+- Attach a route that must stay on the LAN or VPN to `internal-gateway` (`sectionName: https-lab`), and a public one to the matching listener on `lab-gateway`. An app that needs both gets two HTTPRoutes (`httproute.yaml` and `httproute-public.yaml`).
+- external-dns takes each record's address from the gateway its route is attached to, so moving a route between gateways also moves its DNS record.
+
 ## Adding an App
 
 Create a directory under the appropriate category:

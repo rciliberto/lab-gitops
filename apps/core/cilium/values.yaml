@@ -38,7 +38,7 @@ cilium:
   bpf:
     hostLegacyRouting: true
 
-  # Serves the lab-gateway Gateway (apps/core/gateway). Needs the CRDs from apps/core/gateway-api
+  # Serves the Gateways in apps/core/gateway. Needs the CRDs from apps/core/gateway-api
   # to exist when the operator starts.
   gatewayAPI:
     enabled: true

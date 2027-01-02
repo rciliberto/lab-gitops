@@ -1,5 +1,5 @@
-# Hubble UI is read-only and *.lab.ciliber.to only resolves on the home network
-# or VPN, so it has no auth in front, same as the Longhorn UI.
+# Hubble UI is read-only and internal-gateway is only reachable from the home
+# network or VPN, so it has no auth in front, same as the Longhorn UI.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,7 +11,7 @@ spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: lab-gateway
+      name: internal-gateway
       namespace: gateway
       sectionName: https-lab
   hostnames:

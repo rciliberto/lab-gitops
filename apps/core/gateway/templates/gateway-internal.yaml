@@ -1,0 +1,35 @@
+# The LAN/VPN-only gateway, for *.lab.ciliber.to. It has its own address so that
+# nothing forwarded to the public gateway (gateway.yaml) can reach these routes.
+# Never port-forward 10.30.0.3 on the router.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: internal-gateway
+  namespace: gateway
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-dns01-issuer
+spec:
+  gatewayClassName: cilium
+  infrastructure:
+    annotations:
+      lbipam.cilium.io/ips: 10.30.0.3
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-lab
+      hostname: "*.lab.ciliber.to"
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ''
+            kind: Secret
+            name: lab-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: All

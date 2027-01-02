@@ -46,7 +46,7 @@ jellyfin:
     parentRefs:
       - group: gateway.networking.k8s.io
         kind: Gateway
-        name: lab-gateway
+        name: internal-gateway
         namespace: gateway
         sectionName: https-lab
     hostnames:
